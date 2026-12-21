@@ -22,7 +22,7 @@ final class Mahasiswa extends Resource
      *
      * scope: `mahasiswa:read` · berhalaman
      *
-     * @param array{prodi?: string, angkatan?: string, semester_masuk?: string, status?: string, nidn_pa?: string, kelas?: string, q?: string, page?: int, per_page?: int, ...} $query
+     * @param array{nim?: string, prodi?: string, angkatan?: string, semester_masuk?: string, status?: string, nidn_pa?: string, kelas?: string, q?: string, page?: int, per_page?: int, ...} $query
      * @param array{headers?: array<string, string>, max_retries?: int} $options
      * @return ApiResponse
      * @throws \Unipo\Siakad\Exceptions\SiakadException
@@ -136,6 +136,28 @@ final class Mahasiswa extends Resource
     public function getByNimKrsPenawaran(int|string $nim, array $query = [], array $options = []): ApiResponse
     {
         return $this->send('GET', '/v1/mahasiswa/{nim}/krs/penawaran', ['nim' => $nim], $query, null, $options, false, false);
+    }
+
+    /**
+     * Batalkan mata kuliah dari KRS
+     *
+     * Hanya token pengguna mahasiswa itu sendiri. Body `{"idkrs": 123}` (dari `GET /krs`). Diizinkan selama masa pengisian
+     * masih dibuka (syarat sama dengan `/krs/penawaran`: `boleh_ambil`), baris belum disetujui dosen PA (`status_krs` bukan T),
+     * dan belum bernilai. KRS yang sudah disetujui diubah lewat dosen PA atau kaprodi (409).
+     *
+     * `POST /v1/mahasiswa/{nim}/krs/batal`
+     *
+     * scope: `krs:write` · hanya token pengguna
+     *
+     * @param int|string $nim NIM
+     * @param array<string, mixed> $body
+     * @param array{query?: array<string, mixed>, headers?: array<string, string>, max_retries?: int} $options
+     * @return ApiResponse
+     * @throws \Unipo\Siakad\Exceptions\SiakadException
+     */
+    public function postByNimKrsBatal(int|string $nim, array $body, array $options = []): ApiResponse
+    {
+        return $this->send('POST', '/v1/mahasiswa/{nim}/krs/batal', ['nim' => $nim], $options['query'] ?? [], $body, $options, false, false);
     }
 
     /**
