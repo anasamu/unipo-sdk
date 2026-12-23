@@ -10,6 +10,7 @@ Catatan: tag 1.18.0 sampai 1.23.0 sudah dibuat di GitHub, tetapi terbit ke npm g
 - **Katalog endpoint** (Node `unipo-siakad-sdk/katalog`, PHP `Unipo\Siakad\Katalog\Katalog`): keterangan semua endpoint (metode, jalur, parameter, scope; di Node juga skema isian dan hasil) dan pemanggil umum lewat kode, mis. `panggilEndpoint(siakad, 'mahasiswa.getByNim', { jalur: { nim } })` atau `$siakad->panggil('mahasiswa.getByNim', ['nim' => $nim])`. Data dipecah per modul dan baru dimuat saat dipakai; ukuran paket utama tidak bertambah. Hasilnya bisa langsung dipakai komponen endpoint di `unipo-ui/katalog` (unipo-ui 1.66 ke atas).
 - `auth.tukarMenyamar()` dan `auth.selesaiMenyamar()` (Node dan PHP) untuk dua operasi `/v1/auth/menyamar/*` yang sebelumnya belum punya metode.
 - Perbaikan `proxySiakadNode` (Express, NestJS): header permintaan (cookie, authorization) kini sampai ke fungsi `siakad: (req) => ...`, sehingga token pengguna bisa diambil dari sesi. Sebelumnya fungsi itu tidak pernah melihat cookie. Header tersebut tetap tidak dikirim ke API SIAKAD.
+- PHP: mendukung Guzzle 8 dan PSR-7 3 (bawaan Laravel 13) di samping Guzzle 7. Sebelumnya `composer require unipo/siakad-sdk` gagal di proyek Laravel 13 baru.
 - Uji baru memanggil setiap metode SDK dan membandingkannya dengan OpenAPI: semua 4678 operasi tercakup di Node dan PHP.
 
 ### Migrasi dari 2.x
