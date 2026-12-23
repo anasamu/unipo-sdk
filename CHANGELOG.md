@@ -9,6 +9,7 @@ Catatan: tag 1.18.0 sampai 1.23.0 sudah dibuat di GitHub, tetapi terbit ke npm g
 - Spesifikasi diperbarui dari SIAKAD: 41 operasi baru, 6 operasi hilang (total 4678). Yang hilang pindah dari Tracer ke SPMI, lihat **Migrasi dari 2.x**.
 - **Katalog endpoint** (Node `unipo-siakad-sdk/katalog`, PHP `Unipo\Siakad\Katalog\Katalog`): keterangan semua endpoint (metode, jalur, parameter, scope; di Node juga skema isian dan hasil) dan pemanggil umum lewat kode, mis. `panggilEndpoint(siakad, 'mahasiswa.getByNim', { jalur: { nim } })` atau `$siakad->panggil('mahasiswa.getByNim', ['nim' => $nim])`. Data dipecah per modul dan baru dimuat saat dipakai; ukuran paket utama tidak bertambah. Hasilnya bisa langsung dipakai komponen endpoint di `unipo-ui/katalog` (unipo-ui 1.66 ke atas).
 - `auth.tukarMenyamar()` dan `auth.selesaiMenyamar()` (Node dan PHP) untuk dua operasi `/v1/auth/menyamar/*` yang sebelumnya belum punya metode.
+- Perbaikan `proxySiakadNode` (Express, NestJS): header permintaan (cookie, authorization) kini sampai ke fungsi `siakad: (req) => ...`, sehingga token pengguna bisa diambil dari sesi. Sebelumnya fungsi itu tidak pernah melihat cookie. Header tersebut tetap tidak dikirim ke API SIAKAD.
 - Uji baru memanggil setiap metode SDK dan membandingkannya dengan OpenAPI: semua 4678 operasi tercakup di Node dan PHP.
 
 ### Migrasi dari 2.x
