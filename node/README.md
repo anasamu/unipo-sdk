@@ -394,6 +394,22 @@ app.get('/jadwal/:nim', async (req, res, next) => {
 });
 ```
 
+## Katalog endpoint
+
+Untuk alat umum (penjelajah API, komponen `unipo-ui`, skrip) yang harus bekerja dengan endpoint mana pun:
+
+```ts
+import { cariEndpoint, panggilEndpoint, bidangDari, MODUL_API } from 'unipo-siakad-sdk/katalog';
+
+const e = await cariEndpoint('mahasiswa.list');       // atau 'GET /v1/mahasiswa'
+console.log(e.jalur, e.scope);                        // /v1/mahasiswa [ 'mahasiswa:read' ]
+const kolom = bidangDari(e.hasil.skema, e.skema);     // nama, jenis, pilihan, keterangan tiap kolom
+
+const r = await panggilEndpoint(siakad, 'mahasiswa.getByNim', { jalur: { nim: '2025001' } });
+```
+
+Data dipecah per modul dan baru dimuat saat dipakai, jadi tidak menambah ukuran aplikasi yang tidak memakainya. Untuk kode aplikasi biasa, metode bertipe (`siakad.mahasiswa.list()`) tetap pilihan utama. Di React, `unipo-ui/siakad` memakai katalog ini untuk `TabelEndpoint`, `RincianEndpoint`, dan `FormEndpoint`.
+
 ## Tipe data
 
 Semua skema dari dokumentasi API tersedia sebagai tipe:

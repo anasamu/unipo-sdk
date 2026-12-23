@@ -109,6 +109,30 @@ final class AuthApi
     }
 
     /**
+     * Tukar tiket "masuk sebagai pengguna" dari Pustikom (sekali pakai; khusus klien perantara login tepercaya, mis. SSO).
+     *
+     * @param string $admin username sesi SSO browser yang membawa tiket
+     * @return array<string, mixed> profil dan hak akses akun tujuan, mode, batas waktu
+     */
+    public function tukarMenyamar(string $tiket, string $admin, string $userIp, string $userAgent = ''): array
+    {
+        $body = $this->withClient(['tiket' => $tiket, 'admin' => $admin, 'user_agent' => $userAgent]);
+
+        return (array) $this->client->send('POST', '/v1/auth/menyamar/tukar', [], [], $body, ['headers' => ['X-Siakad-User-Ip' => $userIp]], false, true)->data();
+    }
+
+    /**
+     * Akhiri sesi "masuk sebagai pengguna" (khusus klien perantara login tepercaya, mis. SSO).
+     *
+     * @param string $karena kembali, keluar, atau kedaluwarsa
+     * @return array<string, mixed>
+     */
+    public function selesaiMenyamar(int $id, string $karena = 'kembali'): array
+    {
+        return (array) $this->client->send('POST', '/v1/auth/menyamar/selesai', [], [], $this->withClient(['id' => (string) $id, 'karena' => $karena]), [], false, true)->data();
+    }
+
+    /**
      * @param array<string, string> $body
      * @return array<string, string>
      */

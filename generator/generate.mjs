@@ -4,7 +4,8 @@
  *
  * Membaca spesifikasi OpenAPI (openapi.json) lalu menulis kode modul API untuk kedua paket:
  *   - node/src/generated/{schemas,resources,siakad}.ts
- *   - php/src/Resources/*.php dan php/src/Concerns/GeneratedResources.php
+ *   - node/src/generated/katalog-indeks.ts dan node/src/katalog-data/*.mjs (katalog endpoint, unipo-siakad-sdk/katalog)
+ *   - php/src/Resources/*.php, php/src/Concerns/GeneratedResources.php, php/src/Katalog/data-endpoint.php
  *
  * Jalankan setelah endpoint SIAKAD bertambah:
  *   curl -s https://api.unipo.ac.id/v1/openapi.json > openapi.json   # atau spec-dari-siakad.php
@@ -453,8 +454,85 @@ function genIndex() {
   writeFileSync(join(ROOT, 'MODUL.md'), md);
 }
 
+// ---------------------------------------------------------------------------- katalog endpoint
+
+const propOf = (key) => (key === 'system' ? 'system' : camel(key));
+/** `mahasiswa.list`: modul + metode, sama dengan pemanggilan SDK. */
+const kodeOf = (m, o) => `${propOf(m.key)}.${o.name}`;
+const KUNCI_SKEMA = ['type', 'format', 'enum', 'description', 'example', 'required', 'minLength', 'maxLength', 'minimum', 'maximum', 'pattern', 'default', 'readOnly'];
+
+/** Skema ringkas untuk katalog: `$ref` menjadi nama skema saja; skema yang dirujuk dikumpulkan ke `pakai`. */
+function skemaRingkas(s, pakai) {
+  if (!s || typeof s !== 'object') return {};
+  if (s.$ref) {
+    const nama = s.$ref.split('/').pop();
+    if (!schemas[nama]) return { type: 'object' };
+    if (!pakai.has(nama)) {
+      pakai.set(nama, null);
+      pakai.set(nama, skemaRingkas(schemas[nama], pakai));
+    }
+    return { $ref: nama };
+  }
+  const out = {};
+  for (const k of KUNCI_SKEMA) if (s[k] !== undefined) out[k] = s[k];
+  if (s.properties) out.properties = Object.fromEntries(Object.entries(s.properties).map(([k, v]) => [k, skemaRingkas(v, pakai)]));
+  if (s.items) out.items = skemaRingkas(s.items, pakai);
+  for (const k of ['oneOf', 'anyOf', 'allOf']) if (s[k]) out[k] = s[k].map((x) => skemaRingkas(x, pakai));
+  if (s.additionalProperties && typeof s.additionalProperties === 'object') out.additionalProperties = skemaRingkas(s.additionalProperties, pakai);
+  return out;
+}
+
+const ketBersih = (t) => t.replace(/\n*\*\*(Scope|Token):\*\*[^\n]*/g, '').trim();
+
+function genKatalog() {
+  const dir = join(ROOT, 'node/src/katalog-data');
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  const param = (p, pakai) => ({ nama: p.name, ...(p.required ? { wajib: true } : {}), ...(p.description ? { ket: p.description } : {}), skema: skemaRingkas(p.schema, pakai) });
+  for (const m of mods) {
+    const pakai = new Map();
+    const endpoint = m.ops.map((o) => {
+      const daftar = o.data.type === 'array';
+      const ket = ketBersih(o.description);
+      return {
+        kode: kodeOf(m, o),
+        id: o.operationId,
+        metode: o.method,
+        jalur: o.path,
+        judul: o.summary,
+        ...(ket ? { ket } : {}),
+        ...(o.scopes.length ? { scope: o.scopes } : {}),
+        token: o.token,
+        ...(o.pathParams.length ? { paramJalur: o.pathParams.map((p) => param({ ...p, required: true }, pakai)) } : {}),
+        ...(o.queryParams.length ? { paramQuery: o.queryParams.map((p) => param(p, pakai)) } : {}),
+        ...(o.body ? { body: { skema: skemaRingkas(o.body.schema, pakai), ...(o.body.multipart ? { multipart: true } : {}) } } : {}),
+        hasil: { skema: skemaRingkas(daftar ? o.data.items : o.data, pakai), ...(daftar ? { daftar: true } : {}), ...(o.paginated ? { berhalaman: true } : {}) },
+      };
+    });
+    const isi = { modul: propOf(m.key), endpoint, skema: Object.fromEntries([...pakai].sort(([a], [b]) => (a < b ? -1 : 1))) };
+    // JSON.parse atas string lebih cepat diurai mesin JS daripada literal objek besar.
+    writeFileSync(join(dir, `${m.key}.mjs`), `// Dibuat otomatis oleh generator/generate.mjs. Jangan diubah manual.\nexport default JSON.parse(${JSON.stringify(JSON.stringify(isi))});\n`);
+  }
+
+  let out = `// Dibuat otomatis oleh generator/generate.mjs. Jangan diubah manual.\n/* eslint-disable */\nimport type { DataModul, ModulApi } from '../katalog.js';\n\n`;
+  out += `/** Jumlah endpoint di katalog. */\nexport const JUMLAH_ENDPOINT = ${total};\n\n`;
+  out += `export const MODUL_API: readonly ModulApi[] = [\n${mods.map((m) => `  { modul: '${propOf(m.key)}', kunci: '${m.key}', kelompok: ${JSON.stringify([...m.tags].filter(Boolean))}, jumlah: ${m.ops.length} },`).join('\n')}\n];\n\n`;
+  out += `/** Pemuat per modul; bundler memecahnya menjadi berkas terpisah yang baru diunduh saat dipakai. Jalur relatif terhadap dist/katalog.js. */\nexport const PEMUAT: Record<string, () => Promise<{ default: DataModul }>> = {\n${mods.map((m) => `  ${propOf(m.key)}: () => import('./katalog-data/${m.key}.mjs'),`).join('\n')}\n};\n\n`;
+  out += `/** Kode endpoint: \`modul.metode\`, sama dengan pemanggilan SDK (\`siakad.mahasiswa.list\` = \`'mahasiswa.list'\`). */\nexport type KodeEndpoint =\n${mods.flatMap((m) => m.ops.map((o) => `  | '${kodeOf(m, o)}'`)).join('\n')};\n`;
+  writeFileSync(join(ROOT, 'node/src/generated/katalog-indeks.ts'), out);
+
+  // PHP: larik biasa supaya disimpan opcache. [metode, jalur, judul, scope, token, multipart, param query]
+  const q = (s) => `'${String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+  const larik = (a) => `[${a.map(q).join(', ')}]`;
+  let php = `<?php\n\n// Dibuat otomatis oleh generator/generate.mjs. Jangan diubah manual.\n\ndeclare(strict_types=1);\n\nreturn [\n`;
+  for (const m of mods) for (const o of m.ops) php += `    ${q(kodeOf(m, o))} => [${q(o.method)}, ${q(o.path)}, ${q(o.summary)}, ${larik(o.scopes)}, ${q(o.token)}, ${o.body?.multipart ? 'true' : 'false'}, ${larik(o.queryParams.map((p) => p.name))}],\n`;
+  mkdirSync(join(ROOT, 'php/src/Katalog'), { recursive: true });
+  writeFileSync(join(ROOT, 'php/src/Katalog/data-endpoint.php'), php + '];\n');
+}
+
 genTs();
 genPhp();
+genKatalog();
 genIndex();
 console.log(`Selesai: ${mods.length} modul, ${total} endpoint.`);
 if (refHilang.size) {

@@ -115,6 +115,36 @@ export class AuthResource {
     return r.data;
   }
 
+  /**
+   * Tukar tiket "masuk sebagai pengguna" dari Pustikom (sekali pakai; khusus klien perantara login tepercaya, mis. SSO).
+   * `admin` = username sesi SSO browser yang membawa tiket.
+   */
+  async tukarMenyamar(
+    tiket: string,
+    admin: string,
+    konteks: { userIp: string; userAgent?: string },
+    options?: RequestOptions,
+  ): Promise<Record<string, unknown>> {
+    const r = await this.client.request<Record<string, unknown>>(
+      { method: 'POST', path: '/v1/auth/menyamar/tukar', body: this.withClient({ tiket, admin, user_agent: konteks.userAgent ?? '' }), public: true },
+      { ...options, headers: { 'X-Siakad-User-Ip': konteks.userIp, ...(options?.headers ?? {}) } },
+    );
+    return r.data;
+  }
+
+  /** Akhiri sesi "masuk sebagai pengguna" (khusus klien perantara login tepercaya, mis. SSO). */
+  async selesaiMenyamar(
+    id: number,
+    karena: 'kembali' | 'keluar' | 'kedaluwarsa' = 'kembali',
+    options?: RequestOptions,
+  ): Promise<{ selesai?: boolean; [key: string]: unknown }> {
+    const r = await this.client.request<{ selesai?: boolean }>(
+      { method: 'POST', path: '/v1/auth/menyamar/selesai', body: this.withClient({ id: String(id), karena }), public: true },
+      options,
+    );
+    return r.data;
+  }
+
   private withClient(body: Record<string, string>): Record<string, string> {
     const o = (this.client as unknown as { options: { clientId?: string; clientSecret?: string } }).options;
     return { client_id: o.clientId ?? '', client_secret: o.clientSecret ?? '', ...body };

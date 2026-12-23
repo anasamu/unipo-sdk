@@ -1,0 +1,2 @@
+// Dibuat otomatis oleh generator/generate.mjs. Jangan diubah manual.
+export default JSON.parse("{\"modul\":\"wisuda\",\"endpoint\":[{\"kode\":\"wisuda.list\",\"id\":\"getWisuda\",\"metode\":\"GET\",\"jalur\":\"/v1/wisuda\",\"judul\":\"Periode wisuda\",\"scope\":[\"lulusan:read\"],\"token\":\"semua\",\"hasil\":{\"skema\":{\"$ref\":\"Objek\"},\"daftar\":true}}],\"skema\":{\"Objek\":{\"type\":\"object\",\"description\":\"Baris data dengan nama kolom huruf kecil sesuai tabel SIAKAD.\"}}}");
