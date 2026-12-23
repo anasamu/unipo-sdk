@@ -4,7 +4,7 @@ Versi paket PHP (`unipo/siakad-sdk`) dan Node.js (`unipo-siakad-sdk`) selalu sam
 
 Catatan: tag 1.18.0 sampai 1.23.0 sudah dibuat di GitHub, tetapi terbit ke npm gagal sejak 2026-11-18 (workflow Rilis: npm 403 "account has been temporarily suspended"); versi itu tidak diterbitkan ke npm (isinya sudah tercakup di 2.0.0, yang terbit 2026-11-22).
 
-## 3.0.0 (belum dirilis)
+## 3.0.0 (2026-12-23)
 
 - Spesifikasi diperbarui dari SIAKAD: 41 operasi baru, 6 operasi hilang (total 4678). Yang hilang pindah dari Tracer ke SPMI, lihat **Migrasi dari 2.x**.
 - **Katalog endpoint** (Node `unipo-siakad-sdk/katalog`, PHP `Unipo\Siakad\Katalog\Katalog`): keterangan semua endpoint (metode, jalur, parameter, scope; di Node juga skema isian dan hasil) dan pemanggil umum lewat kode, mis. `panggilEndpoint(siakad, 'mahasiswa.getByNim', { jalur: { nim } })` atau `$siakad->panggil('mahasiswa.getByNim', ['nim' => $nim])`. Data dipecah per modul dan baru dimuat saat dipakai; ukuran paket utama tidak bertambah. Hasilnya bisa langsung dipakai komponen endpoint di `unipo-ui/katalog` (unipo-ui 1.66 ke atas).
