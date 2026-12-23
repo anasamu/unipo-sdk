@@ -24,6 +24,7 @@ use Unipo\Siakad\Exceptions\TimeoutException;
 use Unipo\Siakad\Http\ApiResponse;
 use Unipo\Siakad\Http\DownloadedFile;
 use Unipo\Siakad\Http\Upload;
+use Unipo\Siakad\Katalog\Katalog;
 use Unipo\Siakad\Pagination\Paginator;
 use Unipo\Siakad\Resources\Resource;
 
@@ -40,7 +41,7 @@ class Siakad
 {
     use GeneratedResources;
 
-    public const VERSION = '2.2.0';
+    public const VERSION = '3.0.0';
 
     /** Token dianggap habis bila sisa umurnya kurang dari ini (detik). */
     private const EXPIRY_MARGIN = 60;
@@ -242,6 +243,25 @@ class Siakad
         }
 
         return $this->send($method, $path, $pathParams, $query, $body, $options, (bool) ($options['multipart'] ?? false), (bool) ($options['public'] ?? false));
+    }
+
+    /**
+     * Panggil endpoint mana pun lewat kodenya di katalog, untuk alat umum. Kode aplikasi biasa sebaiknya memakai metode
+     * bertipe ($siakad->mahasiswa()->getByNim()).
+     *
+     *     $siakad->panggil('mahasiswa.getByNim', ['nim' => '2025001']);
+     *     $siakad->panggil('GET /v1/mahasiswa', query: ['q' => 'andi']);
+     *
+     * @param array<string, scalar> $jalur nilai {nama} di jalur
+     * @param array<string, mixed> $query
+     * @param array<string, mixed>|null $body
+     * @param array<string, mixed> $options
+     */
+    public function panggil(string $kode, array $jalur = [], array $query = [], ?array $body = null, array $options = []): ApiResponse
+    {
+        $e = Katalog::cari($kode);
+
+        return $this->send($e->metode, $e->jalur, $jalur, $query, $body, $options, $e->multipart, $e->publik());
     }
 
     /**

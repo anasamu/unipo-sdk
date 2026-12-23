@@ -98,3 +98,28 @@ test('getAccessToken: token dari luar per permintaan, null = tanpa Authorization
   await s.request({ method: 'GET', path: '/v1/referensi/prodi' }).catch(() => {});
   assert.equal(calls[1].Authorization, undefined);
 });
+
+test('proxySiakadNode meneruskan cookie ke fungsi siakad, tidak ke API', async () => {
+  let cookie = null;
+  let keApi = null;
+  const fetch = async (_u, init) => {
+    keApi = new Headers(init.headers);
+    return new Response(JSON.stringify({ data: PRODI }), { headers: { 'content-type': 'application/json' } });
+  };
+  const h = proxySiakadNode({
+    siakad: (req) => {
+      cookie = req.headers.get('cookie');
+      return cookie ? new Siakad({ accessToken: 'token-pengguna', fetch }) : null;
+    },
+  });
+  const panggil = async (headers) => {
+    const res = { statusCode: 0, setHeader() {}, end() {} };
+    await h({ method: 'GET', url: '/v1/referensi/prodi', headers: { host: 'app.test', 'content-length': '0', ...headers } }, res);
+    return res.statusCode;
+  };
+  assert.equal(await panggil({ cookie: 'sesi=abc' }), 200);
+  assert.equal(cookie, 'sesi=abc');
+  assert.equal(keApi.get('authorization'), 'Bearer token-pengguna');
+  assert.equal(keApi.get('cookie'), null);
+  assert.equal(await panggil({}), 401);
+});

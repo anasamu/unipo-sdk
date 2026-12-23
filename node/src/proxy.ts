@@ -143,7 +143,12 @@ export function proxySiakadNode(opsi: OpsiProxySiakad): (req: ReqNode, res: ResN
         body = gabung(potongan) as BodyInit;
       }
     }
+    // Header asli (cookie, authorization, ...) ikut supaya fungsi `siakad` bisa mengenali pengguna. Tidak dikirim ke SIAKAD.
     const headers = new Headers();
+    for (const [k, v] of Object.entries(req.headers)) {
+      if (v === undefined || k.startsWith(':') || k === 'content-length' || k === 'transfer-encoding') continue;
+      for (const isi of Array.isArray(v) ? v : [v]) headers.append(k, isi);
+    }
     const ct = req.headers['content-type'];
     if (typeof ct === 'string') headers.set('content-type', typeof req.body === 'object' && req.body !== null && !(req.body instanceof Uint8Array) ? 'application/json' : ct);
     const jawab = await tangani(new Request(url, { method, headers, body }));

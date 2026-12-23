@@ -237,6 +237,18 @@ try {
 
 Katalog event dan isi datanya: `$siakad->peristiwa()->getKatalog()`.
 
+## Katalog endpoint
+
+Panggil endpoint mana pun lewat kodenya (`modul.metode`) atau lewat metode + jalur, untuk alat umum:
+
+```php
+use Unipo\Siakad\Katalog\Katalog;
+
+$e = Katalog::cari('mahasiswa.getByNim');          // $e->jalur, $e->scope, $e->paramQuery
+$r = $siakad->panggil('mahasiswa.getByNim', ['nim' => '2025001']);
+$r = $siakad->panggil('GET /v1/mahasiswa', query: ['q' => 'andi']);
+```
+
 ## Galat
 
 ```php

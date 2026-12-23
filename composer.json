@@ -1,6 +1,6 @@
 {
     "name": "unipo/siakad-sdk",
-    "description": "SDK resmi API SIAKAD UNIPO untuk PHP 8.1+: token OAuth2 otomatis, 2.000+ endpoint bertipe, PSR-18, integrasi Laravel.",
+    "description": "SDK resmi API SIAKAD UNIPO untuk PHP 8.1+: token OAuth2 otomatis, 4.600+ endpoint bertipe, PSR-18, integrasi Laravel.",
     "type": "library",
     "license": "MIT",
     "keywords": [
@@ -28,8 +28,8 @@
     "require": {
         "php": "^8.1",
         "ext-json": "*",
-        "guzzlehttp/guzzle": "^7.5",
-        "guzzlehttp/psr7": "^2.4",
+        "guzzlehttp/guzzle": "^7.5 || ^8.0",
+        "guzzlehttp/psr7": "^2.4 || ^3.0",
         "psr/http-client": "^1.0",
         "psr/http-factory": "^1.0",
         "psr/simple-cache": "^1.0 || ^2.0 || ^3.0"
@@ -39,7 +39,7 @@
         "phpstan/phpstan": "^1.12"
     },
     "suggest": {
-        "laravel/framework": "Service provider, facade Siakad, dan cache token otomatis (^10, ^11, ^12)"
+        "laravel/framework": "Service provider, facade Siakad, dan cache token otomatis (^10, ^11, ^12, ^13)"
     },
     "autoload": {
         "psr-4": {

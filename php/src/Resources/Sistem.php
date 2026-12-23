@@ -16,11 +16,13 @@ final class Sistem extends Resource
     /**
      * Log semua proses
      *
-     * Log dari semua sumber (kelola akun, masuk sebagai pengguna, hak akses panitia, login SIAKAD lama, data induk & RBAC,
+     * Log dari semua sumber (kelola akun, masuk sebagai pengguna, hak akses panitia, aktivitas SIAKAD lama, aktivitas aplikasi (login dan simpan data), data induk & RBAC,
      * riwayat aturan, tema, pengajuan API, kirim PDDikti, panggilan integrasi/berkas, webhook, AI, tugas terjadwal, kirim
      * notifikasi, antrean event, akses rahasia, event domain, her-registrasi, SDM, SPMI, LPPM, arsip) dengan kolom seragam:
      * `id` (`<sumber>:<kunci>`, null bila sumber tanpa kunci), `waktu`, `sumber`, `sumber_nama`, `kelompok`, `aksi`, `pelaku`,
-     * `sasaran`, `ringkasan`, `tingkat` (`info`/`peringatan`/`galat`), `ip` (disamarkan sebagian).
+     * `sasaran`, `ringkasan`, `tingkat` (`info`/`peringatan`/`galat`), `ip` (disamarkan sebagian), `keterangan` (kalimat
+     * lengkap), `aplikasi`, `perangkat` (`browser`, `os`, `perangkat`, `ringkas`, `label`), `lokasi` (`negara`, `kota`,
+     * `wilayah`, `jenis`), `request_id`, `konteks_asal`, dan `rincian` (hanya log SIAKAD lama).
      *
      * Terbaru dulu, paginasi kursor: kirim `meta.berikut` sebagai `kursor` untuk halaman berikutnya (null = habis).
      * `meta.sumber_galat` = sumber yang gagal dibaca (dilewati). Token, password, payload, dan isi pesan tidak pernah dikirim.

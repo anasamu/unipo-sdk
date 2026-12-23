@@ -4,6 +4,30 @@ Versi paket PHP (`unipo/siakad-sdk`) dan Node.js (`unipo-siakad-sdk`) selalu sam
 
 Catatan: tag 1.18.0 sampai 1.23.0 sudah dibuat di GitHub, tetapi terbit ke npm gagal sejak 2026-11-18 (workflow Rilis: npm 403 "account has been temporarily suspended"); versi itu tidak diterbitkan ke npm (isinya sudah tercakup di 2.0.0, yang terbit 2026-11-22).
 
+## 3.0.0 (belum dirilis)
+
+- Spesifikasi diperbarui dari SIAKAD: 41 operasi baru, 6 operasi hilang (total 4678). Yang hilang pindah dari Tracer ke SPMI, lihat **Migrasi dari 2.x**.
+- **Katalog endpoint** (Node `unipo-siakad-sdk/katalog`, PHP `Unipo\Siakad\Katalog\Katalog`): keterangan semua endpoint (metode, jalur, parameter, scope; di Node juga skema isian dan hasil) dan pemanggil umum lewat kode, mis. `panggilEndpoint(siakad, 'mahasiswa.getByNim', { jalur: { nim } })` atau `$siakad->panggil('mahasiswa.getByNim', ['nim' => $nim])`. Data dipecah per modul dan baru dimuat saat dipakai; ukuran paket utama tidak bertambah. Hasilnya bisa langsung dipakai komponen endpoint di `unipo-ui/katalog` (unipo-ui 1.66 ke atas).
+- `auth.tukarMenyamar()` dan `auth.selesaiMenyamar()` (Node dan PHP) untuk dua operasi `/v1/auth/menyamar/*` yang sebelumnya belum punya metode.
+- Perbaikan `proxySiakadNode` (Express, NestJS): header permintaan (cookie, authorization) kini sampai ke fungsi `siakad: (req) => ...`, sehingga token pengguna bisa diambil dari sesi. Sebelumnya fungsi itu tidak pernah melihat cookie. Header tersebut tetap tidak dikirim ke API SIAKAD.
+- PHP: mendukung Guzzle 8 dan PSR-7 3 (bawaan Laravel 13) di samping Guzzle 7. Sebelumnya `composer require unipo/siakad-sdk` gagal di proyek Laravel 13 baru.
+- Uji baru memanggil setiap metode SDK dan membandingkannya dengan OpenAPI: semua 4678 operasi tercakup di Node dan PHP.
+
+### Migrasi dari 2.x
+
+Aturan IKU 1 (serapan lulusan) kini milik SPMI. Enam metode tulis di modul `tracer` dihapus karena endpoint-nya sudah tidak ada di SIAKAD:
+
+| 2.x (`tracer`) | 3.0 (`spmi`) |
+|---|---|
+| `postAturanIku1Versi` | `postAturanIku1Versi` |
+| `putAturanIku1VersiById` | `putAturanIku1VersiById` |
+| `postAturanIku1VersiByIdSalin` | `postAturanIku1VersiByIdSalin` |
+| `postAturanIku1VersiByIdTerbitkan` | `postAturanIku1VersiByIdTerbitkan` |
+| `postAturanIku1VersiByIdArsipkan` | `postAturanIku1VersiByIdArsipkan` |
+| `postAturanIku1VersiByIdHapus` | `postAturanIku1VersiByIdHapus` |
+
+Selain itu tidak ada yang berubah. Naikkan rentang versi: npm `^3.0.0`, Composer `^3.0`.
+
 ## 2.2.0 (2026-11-22)
 
 - Node: `proxySiakad`/`proxySiakadNode` (proxy server untuk komponen unipo-ui/siakad di browser: izin jalur & metode, GET saja secara bawaan, /v1/auth ditolak, mode data tiruan) dan opsi `getAccessToken` (token per permintaan; null = tanpa Authorization). PHP: `Unipo\Siakad\Proxy\ProxySiakad` untuk Laravel/PHP. README: contoh Next.js memakai `kode_prodi`/`nama_prodi` (sebelumnya `p.kode`/`p.nama` yang tidak ada di tipe Prodi).
