@@ -408,7 +408,7 @@ const kolom = bidangDari(e.hasil.skema, e.skema);     // nama, jenis, pilihan, k
 const r = await panggilEndpoint(siakad, 'mahasiswa.getByNim', { jalur: { nim: '2025001' } });
 ```
 
-Data dipecah per modul dan baru dimuat saat dipakai, jadi tidak menambah ukuran aplikasi yang tidak memakainya. Untuk kode aplikasi biasa, metode bertipe (`siakad.mahasiswa.list()`) tetap pilihan utama. Di React, `unipo-ui/siakad` memakai katalog ini untuk `TabelEndpoint`, `RincianEndpoint`, dan `FormEndpoint`.
+Data dipecah per modul dan baru dimuat saat dipakai, jadi tidak menambah ukuran aplikasi yang tidak memakainya. Untuk kode aplikasi biasa, metode bertipe (`siakad.mahasiswa.list()`) tetap pilihan utama. Di React, hasil `cariEndpoint()` bisa langsung diberikan ke `TabelEndpoint`, `RincianEndpoint`, dan `FormEndpoint` dari `unipo-ui/katalog` (unipo-ui 1.66 ke atas).
 
 ## Tipe data
 
